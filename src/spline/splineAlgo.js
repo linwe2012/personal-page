@@ -52,6 +52,7 @@ export const InitContext = (gl)=>{
 export class SplineLine {
     need_update = false
     spline = null
+    vertices = []
     newCurve = null
     timeGoes = 0
     animateTime = 20
@@ -91,8 +92,8 @@ export class SplineLine {
         let last_spline = this.spline
         let c = new SplineLine(this.scene, this.themeColor)
         let splineMat = new THREE.LineBasicMaterial( { color: last_spline.material.color.clone(), linewidth: 1.2 } );
-        let splineGeo = new THREE.Geometry();
-        splineGeo.vertices = last_spline.geometry.vertices.map(v => v.clone())
+        c.vertices = this.vertices.map(v => v.clone())
+        let splineGeo = new THREE.BufferGeometry().setFromPoints(c.vertices);
         c.spline = new THREE.Line(splineGeo, splineMat)
         c.curveTau = this.curveTau
         c.param = this.param.map((v)=>v.clone())
@@ -106,6 +107,16 @@ export class SplineLine {
         this.timeGoes = 0
     }
     
+    _syncGeometry() {
+        const position = this.spline.geometry.getAttribute('position')
+        if (!position || position.count !== this.vertices.length) {
+            this.spline.geometry.dispose()
+            this.spline.geometry = new THREE.BufferGeometry().setFromPoints(this.vertices)
+        } else {
+            this.spline.geometry.setFromPoints(this.vertices)
+        }
+    }
+
     UpdateCurve() {
         if(this.newCurve === null || this.spline === null) {
             return
@@ -116,7 +127,7 @@ export class SplineLine {
         let theme = this.themeColor[MapColorToDiscrete(this.curveTau)]
         if(this.timeGoes >= this.animateTime) {
             
-            this.spline.geometry.vertices = this.newCurve
+            this.vertices = this.newCurve
             this.newCurve = null
             this.spline.material.color.set(theme)
             if(this.curveUpdateDone !== null) {
@@ -129,11 +140,11 @@ export class SplineLine {
             this.spline.material.color.lerp(new THREE.Color(theme), scale)
             
             for(let i = 0; i < this.newCurve.length; ++i) {
-                let inter = this.newCurve[i].clone().sub( this.spline.geometry.vertices[i])
-                this.spline.geometry.vertices[i].add(inter.multiplyScalar(scale))
+                let inter = this.newCurve[i].clone().sub( this.vertices[i])
+                this.vertices[i].add(inter.multiplyScalar(scale))
             }
         }
-        this.spline.geometry.verticesNeedUpdate = true
+        this._syncGeometry()
     }
 
 
@@ -222,40 +233,45 @@ export class SplineLine {
 
     Append(dots, numInterp, pointOnPlane) {
         let scene = this.scene
-        let splineGeo = new THREE.Geometry();
+        let splineGeo = new THREE.BufferGeometry();
 
         this.Sample(dots, this.curveTau, numInterp);
         let splineArr = this.newCurve
 
         if(this.spline !== null) {
             if(this.newCurve.length > numInterp) {
-                splineGeo.vertices = this.spline.geometry.vertices
-                let last_vertex = this.spline.geometry.vertices[this.spline.geometry.vertices.length - 1]
+                let last_vertex = this.vertices[this.vertices.length - 1]
                 let step = pointOnPlane.clone().sub(last_vertex).multiplyScalar(1.0/numInterp)
                 let cur = last_vertex.clone().add(step)
                 for(let i = 1; i < numInterp; ++i) {
-                    splineGeo.vertices.push(cur.add(step).clone())
+                    this.vertices.push(cur.add(step).clone())
                 }
                 this.KickUpdateCurve()
             }
             else {
-                splineGeo.vertices = this.newCurve
+                this.vertices = this.newCurve
             }
+            this.spline.geometry.dispose()
             scene.remove(this.spline)
         }
         else {
-            splineGeo.vertices = splineArr
+            this.vertices = splineArr
         }
         
+        splineGeo.setFromPoints(this.vertices)
         let spline = new THREE.Line( splineGeo, this.splineMatrial );
         this.spline = spline
         scene.add(spline)
     }
 
     DisplayNewCurve() {
-        let splineGeo = new THREE.Geometry();
-        splineGeo.vertices = this.newCurve
+        let splineGeo = new THREE.BufferGeometry();
+        this.vertices = this.newCurve
+        splineGeo.setFromPoints(this.vertices)
         let spline = new THREE.Line( splineGeo, this.splineMatrial );
+        if(this.spline !== null) {
+            this.spline.geometry.dispose()
+        }
         this.scene.remove(this.spline)
         this.spline = spline
         this.scene.add(spline)
@@ -273,7 +289,7 @@ export class SplineLine {
         let param_cache = this.param_cache
         this.last_sample = sample
 
-        if(this.spline === null || this.spline.geometry.vertices.length < gran) {
+        if(this.spline === null || this.vertices.length < gran) {
             return
         }
     
@@ -405,9 +421,6 @@ export class SplineGroup {
     line = null
     click_raycaster = new THREE.Raycaster();
     hover_raycaster = new THREE.Raycaster();
-    mouse_down = false
-    camera = null
-    canvas = null
     spline_ctrl_needs_update = false
     global_tau = 0.5
     global_gran = 20
@@ -723,7 +736,7 @@ export class SplineGroup {
         let target = null
         if(this.splines.length && this.splines[0].spline){
             if(this.show_param === false) {
-                target = this.splines[0].spline.geometry.vertices
+                target = this.splines[0].vertices
             }
             else{
                 // eslint-disable-next-line

@@ -4,21 +4,21 @@
   "private": true,
   "homepage": ".",
   "dependencies": {
-    "@icons-pack/react-simple-icons": "^3.12.0",
-    "@material-ui/core": "^4.11.0",
-    "@testing-library/jest-dom": "^5.11.5",
-    "@testing-library/react": "^11.1.0",
-    "@testing-library/user-event": "^12.1.10",
-    "@types/jest": "^26.0.15",
-    "@types/node": "^12.19.2",
-    "@types/react": "^16.9.54",
-    "@types/react-dom": "^16.9.9",
-    "react": "^17.0.1",
-    "react-dom": "^17.0.1",
-    "react-scripts": "4.0.0",
-    "three": "^0.122.0",
-    "typescript": "^4.0.5",
-    "web-vitals": "^0.2.4"
+    "@icons-pack/react-simple-icons": "^5.11.0",
+    "@material-ui/core": "^4.12.4",
+    "@testing-library/jest-dom": "^5.17.0",
+    "@testing-library/react": "^12.1.5",
+    "@testing-library/user-event": "^14.6.15",
+    "@types/jest": "^27.5.2",
+    "@types/node": "^20.19.43",
+    "@types/react": "^17.0.95",
+    "@types/react-dom": "^17.0.26",
+    "react": "^17.0.2",
+    "react-dom": "^17.0.2",
+    "react-scripts": "5.0.1",
+    "three": "~0.182.0",
+    "typescript": "^4.9.5",
+    "web-vitals": "^6.2.3"
   },
   "scripts": {
     "start": "react-scripts start",
@@ -47,6 +47,7 @@
     ]
   },
   "devDependencies": {
-    "gh-pages": "^3.1.0"
+    "@types/three": "~0.182.0",
+    "gh-pages": "^6.3.0"
   }
 }

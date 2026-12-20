@@ -23,7 +23,7 @@ export function BeginingPrime(tau:number, p0:THREE.Vector3, p1:THREE.Vector3, p2
 }
 
 
-export function Integration(mat:THREE.Matrix3, ua:number, ub:number, delta_x:number) {
+export function Integration(mat:THREE.Matrix4, ua:number, ub:number, delta_x:number) {
     let p1 = mat.elements
     
     //let ax = p1[0]

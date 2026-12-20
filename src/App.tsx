@@ -4,15 +4,14 @@ import './App.css';
 //import Avatar from '@material-ui/core/Avatar';
 import Grid from '@material-ui/core/Grid'
 import { Blogger, Csharp, Github, Typescript } from '@icons-pack/react-simple-icons';
-import { Cplusplus, Python, Props as SimpleIconProps, Mathworks, Opengl, Gmail } from '@icons-pack/react-simple-icons';
+import { Cplusplus, Python, Opengl, Gmail } from '@icons-pack/react-simple-icons';
 import Menu from '@material-ui/core/Menu';
 import MenuItem from '@material-ui/core/MenuItem';
 import SplineView from './splineView'
 
 import PrettyTitle from './bits/pretty_title'
 import PristineLinks from './bits/pristine_links'
-import { IntroEntry, IntroIcon, createConcanicalPolygonPath } from './bits/svg_utils'
-import process from "process";
+import { IntroEntry, IntroIcon, createConcanicalPolygonPath, Mathworks, SimpleIconProps } from './bits/svg_utils'
 
 const development: boolean = (!process.env.NODE_ENV || process.env.NODE_ENV !== 'development');
 /*
